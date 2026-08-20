@@ -1,41 +1,76 @@
 /**
- * Sample React Native App
- * https://github.com/facebook/react-native
+ * Document Vault - Application Entry
  *
  * @format
  */
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { StatusBar, StyleSheet, useColorScheme } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-function App() {
+import LoadingSpinner from './src/components/common/LoadingSpinner';
+import { ROUTES, RootStackParamList } from './src/constants/routes';
+import { AuthProvider, useAuth } from './src/context/AuthContext';
+import SplashScreen from './src/screens/SplashScreen';
+import LoginScreen from './src/screens/auth/LoginScreen';
+import SignupScreen from './src/screens/auth/SignupScreen';
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+const App = () => {
   const isDarkMode = useColorScheme() === 'dark';
 
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={styles.container}>
+      <SafeAreaProvider>
+        <AuthProvider>
+          <StatusBar
+            barStyle={isDarkMode ? 'light-content' : 'dark-content'}
+          />
+          <AppContent />
+        </AuthProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
-}
+};
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
+const AppContent = () => {
+  const { loading } = useAuth();
+
+  if (loading) {
+    return (
+      <LoadingSpinner
+        fullScreen
+        text="Restoring your secure session..."
+      />
+    );
+  }
 
   return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
+    <NavigationContainer>
+      <Stack.Navigator
+        initialRouteName={ROUTES.SPLASH}
+        screenOptions={{ headerShown: false }}
+      >
+        <Stack.Screen
+          name={ROUTES.SPLASH}
+          component={SplashScreen}
+        />
+        <Stack.Screen
+          name={ROUTES.LOGIN}
+          component={LoginScreen}
+        />
+        <Stack.Screen
+          name={ROUTES.REGISTER}
+          component={SignupScreen}
+        />
+      </Stack.Navigator>
+    </NavigationContainer>
   );
-}
-
+};
 const styles = StyleSheet.create({
   container: {
     flex: 1,
