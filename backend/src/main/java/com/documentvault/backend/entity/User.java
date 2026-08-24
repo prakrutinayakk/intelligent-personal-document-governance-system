@@ -10,6 +10,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import com.documentvault.backend.enums.AccountStatus;
 
 @Data
 @NoArgsConstructor
@@ -34,6 +35,9 @@ public class User {
 
     private String familyId;
 
+    @Builder.Default
+    private AccountStatus accountStatus =  AccountStatus.ACTIVE;
+   
     @Builder.Default
     private boolean emailVerified = false;
 
