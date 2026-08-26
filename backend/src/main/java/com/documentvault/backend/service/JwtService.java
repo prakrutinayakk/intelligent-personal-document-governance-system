@@ -37,6 +37,7 @@ public class JwtService {
                 .subject(user.getId())
                 .claim("email", user.getEmail())
                 .claim("fullName", user.getFullName())
+                .claim("tokenVersion", user.getTokenVersion())
                 .issuedAt(issuedAt)
                 .expiration(expirationDate)
                 .signWith(getSigningKey())
@@ -47,6 +48,9 @@ public class JwtService {
 
         return getClaims(token).getSubject();
     }
+    public Long extractTokenVersion(String token) {
+    return getClaims(token).get("tokenVersion", Long.class);
+}
 
     public boolean isTokenValid(String token) {
 

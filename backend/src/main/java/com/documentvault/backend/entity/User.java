@@ -35,6 +35,9 @@ public class User {
     private String familyId;
 
     @Builder.Default
+    private long tokenVersion = 0L;
+
+    @Builder.Default
     private boolean emailVerified = false;
 
     @Builder.Default
@@ -42,4 +45,7 @@ public class User {
 
     @Builder.Default
     private LocalDateTime updatedAt = LocalDateTime.now();
+    public long getTokenVersion() {
+    return tokenVersion;
+}
 }

@@ -4,8 +4,10 @@ import java.time.LocalDateTime;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import com.documentvault.backend.dto.AuthResponse;
+import com.documentvault.backend.dto.AuthUserResponse;
 import com.documentvault.backend.dto.LoginRequest;
-import com.documentvault.backend.dto.LoginResponse;
 import com.documentvault.backend.dto.SignupRequest;
 import com.documentvault.backend.entity.User;
 import com.documentvault.backend.repository.UserRepository;
@@ -20,22 +22,32 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    public String signup(SignupRequest request) {
+    public AuthResponse signup(SignupRequest request) {
 
         System.out.println("Signup request received: " + request.getEmail());
 
         if (userRepository.existsByEmail(request.getEmail())) {
-            return "Email already exists";
+            return new AuthResponse(
+                    false,
+                    "Email already exists",
+                    null,
+                    null
+            );
         }
 
-        if (userRepository.existsByPhone(request.getPhone())) {
-            return "Phone number already exists";
+        if (userRepository.existsByPhone(request.getMobileNumber())) {
+            return new AuthResponse(
+                    false,
+                    "Phone number already exists",
+                    null,
+                    null
+            );
         }
 
         User user = User.builder()
                 .fullName(request.getFullName())
                 .email(request.getEmail())
-                .phone(request.getPhone())
+                .phone(request.getMobileNumber())
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
                 .emailVerified(false)
                 .createdAt(LocalDateTime.now())
@@ -46,28 +58,58 @@ public class AuthService {
 
         System.out.println("User saved successfully!");
 
-        return "User registered successfully";
+        AuthUserResponse userResponse = new AuthUserResponse(
+                user.getId(),
+                user.getFullName(),
+                user.getEmail(),
+                user.getPhone()
+        );
+
+        return new AuthResponse(
+                true,
+                "User registered successfully",
+                null,
+                userResponse
+        );
     }
 
-public LoginResponse login(LoginRequest request) {
+    public AuthResponse login(LoginRequest request) {
 
-    User user = userRepository.findByEmail(request.getEmail())
-            .orElseThrow(() -> new RuntimeException("Invalid email or password"));
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() ->
+                        new RuntimeException("Invalid email or password"));
 
-    if (!passwordEncoder.matches(
-            request.getPassword(),
-            user.getPasswordHash())) {
+        if (!passwordEncoder.matches(
+                request.getPassword(),
+                user.getPasswordHash())) {
 
-        throw new RuntimeException("Invalid email or password");
+            throw new RuntimeException("Invalid email or password");
+        }
+
+        String token = jwtService.generateToken(user);
+
+        AuthUserResponse userResponse = new AuthUserResponse(
+                user.getId(),
+                user.getFullName(),
+                user.getEmail(),
+                user.getPhone()
+        );
+
+        return new AuthResponse(
+                true,
+                "Login successful",
+                token,
+                userResponse
+        );
     }
+    public void logout(String userId) {
 
-    String token = jwtService.generateToken(user);
+    User user = userRepository.findById(userId)
+            .orElseThrow(() -> new RuntimeException("User not found"));
 
-    return new LoginResponse(
-            token,
-            user.getId(),
-            user.getFullName(),
-            user.getEmail()
-    );
+    user.setTokenVersion(user.getTokenVersion() + 1);
+    user.setUpdatedAt(LocalDateTime.now());
+
+    userRepository.save(user);
 }
 }

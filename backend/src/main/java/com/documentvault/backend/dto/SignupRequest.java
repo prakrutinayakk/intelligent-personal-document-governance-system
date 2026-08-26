@@ -16,8 +16,12 @@ public class SignupRequest {
     private String email;
 
     @Pattern(regexp = "^[0-9]{10}$", message = "Phone number must be 10 digits")
-    private String phone;
+    private String mobileNumber;
 
     @NotBlank(message = "Password is required")
     private String password;
+
+    public String getMobileNumber() {
+        return mobileNumber;
+    }
 }
