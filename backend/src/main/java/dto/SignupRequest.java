@@ -12,13 +12,12 @@ public class SignupRequest {
     @NotBlank(message = "Email is required")
     private String email;
 
-    @NotBlank(message = "Phone number is required")
-    private String phone;
+    @NotBlank(message = "Mobile number is required")
+    private String mobileNumber;
 
     @NotBlank(message = "Password is required")
     private String password;
 
-    // Getters
     public String getFullName() {
         return fullName;
     }
@@ -27,15 +26,14 @@ public class SignupRequest {
         return email;
     }
 
-    public String getPhone() {
-        return phone;
+    public String getMobileNumber() {
+        return mobileNumber;
     }
 
     public String getPassword() {
         return password;
     }
 
-    // Setters
     public void setFullName(String fullName) {
         this.fullName = fullName;
     }
@@ -44,8 +42,8 @@ public class SignupRequest {
         this.email = email;
     }
 
-    public void setPhone(String phone) {
-        this.phone = phone;
+    public void setMobileNumber(String mobileNumber) {
+        this.mobileNumber = mobileNumber;
     }
 
     public void setPassword(String password) {
