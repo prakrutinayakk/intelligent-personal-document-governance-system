@@ -1,16 +1,23 @@
 package service;
 
 import java.io.File;
+import java.util.Map;
 
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-
-import net.sourceforge.tess4j.Tesseract;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.RestTemplate;
 
 @Service
 public class OcrService {
 
-    private static final String TESSDATA_PATH =
-            "C:\\Program Files\\Tesseract-OCR\\tessdata";
+    private final RestTemplate restTemplate = new RestTemplate();
+
+    private static final String OCR_URL = "http://localhost:5001/ocr";
 
     public String extractText(String filePath) throws Exception {
 
@@ -22,11 +29,36 @@ public class OcrService {
             );
         }
 
-        Tesseract tesseract = new Tesseract();
+        FileSystemResource resource = new FileSystemResource(file);
 
-        tesseract.setDatapath(TESSDATA_PATH);
-        tesseract.setLanguage("eng");
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        body.add("file", resource);
 
-        return tesseract.doOCR(file);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+        HttpEntity<MultiValueMap<String, Object>> request =
+                new HttpEntity<>(body, headers);
+
+        Map<String, Object> response =
+                restTemplate.postForObject(
+                        OCR_URL,
+                        request,
+                        Map.class
+                );
+
+        if (response == null) {
+            throw new Exception("No response from EasyOCR service");
+        }
+
+        Object text = response.get("text");
+
+        if (text == null) {
+            throw new Exception(
+                    "OCR failed: " + response.get("error")
+            );
+        }
+
+        return text.toString();
     }
 }

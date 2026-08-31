@@ -193,4 +193,17 @@ public class AuthService {
 
         return "Email verified successfully";
     }
+
+
+    // =========================================================
+    // FIND USER BY PHONE
+    // TEMPORARY TESTING METHOD
+    // =========================================================
+
+    public User findByPhone(String phone) {
+
+        return userRepository.findByPhone(phone)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
+    }
 }

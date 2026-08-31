@@ -12,6 +12,7 @@ import com.documentvault.backend.dto.OtpRequest;
 import com.documentvault.backend.dto.ResendOtpRequest;
 import com.documentvault.backend.dto.ResetPasswordRequest;
 import com.documentvault.backend.dto.SignupRequest;
+import com.documentvault.backend.entity.User;
 import com.documentvault.backend.service.AuthService;
 import com.documentvault.backend.service.OtpService;
 
@@ -39,6 +40,14 @@ public class AuthController {
     @PostMapping("/login")
     public LoginResponse login(@RequestBody LoginRequest request) {
         return authService.login(request);
+    }
+
+    // ---------------- FIND USER BY PHONE ----------------
+    // Temporary endpoint for testing
+
+    @GetMapping("/find-by-phone")
+    public User findByPhone(@RequestParam String phone) {
+        return authService.findByPhone(phone);
     }
 
     // ---------------- FORGOT PASSWORD ----------------
@@ -89,38 +98,40 @@ public class AuthController {
 
         return "OTP resent successfully. OTP: " + otp;
     }
-// ---------------- RESEND EMAIL VERIFICATION OTP ----------------
 
-@PostMapping("/resend-verification-otp")
-public String resendVerificationOtp(
-        @Valid @RequestBody ForgotPasswordRequest request) {
+    // ---------------- RESEND EMAIL VERIFICATION OTP ----------------
 
-    String otp = otpService.generateAndSaveOtp(
-            request.getEmail(),
-            "EMAIL_VERIFICATION"
-    );
+    @PostMapping("/resend-verification-otp")
+    public String resendVerificationOtp(
+            @Valid @RequestBody ForgotPasswordRequest request) {
 
-    return "Email verification OTP resent successfully. OTP: " + otp;
-}
+        String otp = otpService.generateAndSaveOtp(
+                request.getEmail(),
+                "EMAIL_VERIFICATION"
+        );
 
-       // ---------------- RESET PASSWORD ----------------
-
-@PostMapping("/reset-password")
-public String resetPassword(
-        @Valid @RequestBody ResetPasswordRequest request) {
-
-    boolean verified = otpService.isOtpVerified(
-            request.getEmail(),
-            "PASSWORD_RESET",
-            request.getOtp()
-    );
-
-    if (!verified) {
-        return "Please verify OTP before resetting password";
+        return "Email verification OTP resent successfully. OTP: " + otp;
     }
 
-    return authService.resetPassword(request);
-}
+    // ---------------- RESET PASSWORD ----------------
+
+    @PostMapping("/reset-password")
+    public String resetPassword(
+            @Valid @RequestBody ResetPasswordRequest request) {
+
+        boolean verified = otpService.isOtpVerified(
+                request.getEmail(),
+                "PASSWORD_RESET",
+                request.getOtp()
+        );
+
+        if (!verified) {
+            return "Please verify OTP before resetting password";
+        }
+
+        return authService.resetPassword(request);
+    }
+
     // ---------------- CHANGE PASSWORD ----------------
 
     @PostMapping("/change-password")
