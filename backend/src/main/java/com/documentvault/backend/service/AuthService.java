@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import com.documentvault.backend.dto.ChangePasswordRequest;
 import com.documentvault.backend.dto.LoginRequest;
 import com.documentvault.backend.dto.LoginResponse;
+import com.documentvault.backend.dto.UserResponse;
 import com.documentvault.backend.dto.ResetPasswordRequest;
 import com.documentvault.backend.dto.SignupRequest;
 import com.documentvault.backend.entity.User;
@@ -70,13 +71,17 @@ public class AuthService {
         }
 
         String token = jwtService.generateToken(user);
-
-        return new LoginResponse(
-                token,
+return new LoginResponse(
+        true,
+        "Login successful",
+        token,
+        new UserResponse(
                 user.getId(),
                 user.getFullName(),
                 user.getEmail()
-        );
+        )
+);
+        
     }
 
     // LOGOUT
