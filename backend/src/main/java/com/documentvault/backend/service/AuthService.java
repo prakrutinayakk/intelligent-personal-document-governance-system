@@ -23,11 +23,11 @@ public class AuthService {
     public String signup(SignupRequest request) {
 
         System.out.println("Signup request received: " + request.getEmail());
-
+System.out.println("CHECKING EMAIL");
         if (userRepository.existsByEmail(request.getEmail())) {
             return "Email already exists";
         }
-
+System.out.println("CHECKING PHONE");
         if (userRepository.existsByPhone(request.getPhone())) {
             return "Phone number already exists";
         }
@@ -41,7 +41,7 @@ public class AuthService {
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .build();
-
+System.out.println("SAVING USER");
         userRepository.save(user);
 
         System.out.println("User saved successfully!");

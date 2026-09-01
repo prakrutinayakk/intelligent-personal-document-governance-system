@@ -95,42 +95,61 @@ export const SignupScreen: React.FC<SignupScreenProps> = ({ navigation }) => {
   };
 
   // Registration Submission Handler
-  const handleRegister = async () => {
-    if (hasValidationErrors || loading) {
-      showValidationErrors();
+const handleRegister = async () => {
+  if (hasValidationErrors || loading) {
+    showValidationErrors();
+    return;
+  }
+
+  Keyboard.dismiss();
+  setLoading(true);
+
+  try {
+    const response = await register({
+      fullName: fullName.trim(),
+      email: email.trim(),
+      phone: mobileNumber.trim(),
+      password,
+    });
+
+    console.log('🔥 RESPONSE FROM REGISTER:', response);
+
+    if (!response.success) {
+      Alert.alert(
+        'Registration Failed',
+        response.message || 'Unable to create your account.'
+      );
       return;
     }
 
-    Keyboard.dismiss();
-    setLoading(true);
+    console.log('🔥 REGISTRATION SUCCESS');
 
-    try {
-      const response = await register({
-        fullName: fullName.trim(),
-        email: email.trim(),
-        mobileNumber: mobileNumber.trim(),
-        password,
-      });
+    Alert.alert(
+      'Registration Successful',
+      'Your account has been created successfully.',
+      [
+        {
+          text: 'OK',
+          onPress: () => resetForm(),
+        },
+      ]
+    );
+  } catch (error) {
+    Alert.alert(
+      'Registration Failed',
+      getApiErrorMessage(
+        error,
+        'An unexpected error occurred.'
+      )
+    );
+  } finally {
+    setLoading(false);
+  }
+};
+    
+      
 
-      if (!response.success) {
-        Alert.alert('Registration Failed', response.message || 'Unable to create your account.');
-        return;
-      }
-
-      if (!isMountedRef.current) {
-        return;
-      }
-
-      resetForm();
-      Alert.alert('Registration Successful', 'Your account has been created successfully.');
-    } catch (error) {
-      Alert.alert('Registration Failed', getApiErrorMessage(error, 'An unexpected error occurred.'));
-    } finally {
-      if (isMountedRef.current) {
-        setLoading(false);
-      }
-    }
-  };
+    
 
   // Navigation Handler
   const handleNavigateToLogin = () => {

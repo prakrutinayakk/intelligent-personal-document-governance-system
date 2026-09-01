@@ -23,7 +23,7 @@ export interface LoginResponse {
 export interface SignupRequest {
   fullName: string;
   email: string;
-  mobileNumber: string;
+  phone: string;
   password: string;
 }
 
@@ -34,6 +34,7 @@ export interface SignupResponse {
 }
 
 /** Sends login credentials to the authentication endpoint. */
+
 export const login = async (payload: LoginRequest): Promise<LoginResponse> => {
   try {
     const response = await apiClient.post<LoginResponse>('/auth/login', payload);
@@ -43,12 +44,17 @@ export const login = async (payload: LoginRequest): Promise<LoginResponse> => {
   }
 };
 
-/** Sends registration details to the authentication endpoint. */
 export const register = async (payload: SignupRequest): Promise<SignupResponse> => {
   try {
-    const response = await apiClient.post<SignupResponse>('/auth/register', payload);
+    const response = await apiClient.post<SignupResponse>('/auth/signup', payload);
+
+    console.log('REGISTER RESPONSE:', response.data);
+
     return response.data;
   } catch (error) {
-    throw new Error(getApiErrorMessage(error, 'Unable to create your account. Please try again.'));
+    console.log('REGISTER ERROR:', error);
+    throw new Error(
+      getApiErrorMessage(error, 'Unable to create your account. Please try again.')
+    );
   }
 };
