@@ -1,12 +1,14 @@
 package com.documentvault.backend.security;
 
 import java.io.IOException;
+import java.util.Collections;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import com.documentvault.backend.repository.UserRepository;
 import com.documentvault.backend.service.JwtService;
 
 import jakarta.servlet.FilterChain;
@@ -20,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+    private final UserRepository userRepository;
 
     @Override
     protected void doFilterInternal(
@@ -30,8 +33,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String authorizationHeader = request.getHeader("Authorization");
 
+        System.out.println("AUTH HEADER = " + authorizationHeader);
+
         if (authorizationHeader == null ||
                 !authorizationHeader.startsWith("Bearer ")) {
+
+            System.out.println("JWT FILTER: No Bearer token");
 
             filterChain.doFilter(request, response);
             return;
@@ -39,24 +46,92 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String token = authorizationHeader.substring(7);
 
-        String userId = jwtService.extractUserId(token);
+        try {
+            System.out.println("JWT FILTER: token received");
 
-        if (userId != null &&
-                SecurityContextHolder.getContext().getAuthentication() == null) {
+            boolean valid = jwtService.isTokenValid(token);
 
-            if (jwtService.isTokenValid(token)) {
+            System.out.println("JWT FILTER: token valid = " + valid);
 
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(
-                                userId,
-                                null,
-                                null
+            if (valid &&
+                    SecurityContextHolder.getContext().getAuthentication() == null) {
+
+                String userId = jwtService.extractUserId(token);
+
+                System.out.println("JWT FILTER: userId = " + userId);
+
+                if (userId != null) {
+
+                    userRepository.findById(userId).ifPresentOrElse(user -> {
+
+                        System.out.println(
+                                "JWT FILTER: user found = " + user.getEmail()
                         );
 
-                SecurityContextHolder.getContext()
-                        .setAuthentication(authentication);
+                        Long tokenVersionFromToken =
+                                jwtService.extractTokenVersion(token);
+
+                        System.out.println(
+                                "JWT FILTER: tokenVersion = "
+                                        + tokenVersionFromToken
+                                        + ", userVersion = "
+                                        + user.getTokenVersion()
+                        );
+
+                        if (tokenVersionFromToken != null &&
+                                tokenVersionFromToken == user.getTokenVersion()) {
+
+                            System.out.println(
+                                    "JWT FILTER: AUTHENTICATING USER"
+                            );
+
+                            UsernamePasswordAuthenticationToken authentication =
+                                    new UsernamePasswordAuthenticationToken(
+                                            userId,
+                                            null,
+                                            Collections.emptyList()
+                                    );
+
+                            SecurityContextHolder.getContext()
+                                    .setAuthentication(authentication);
+
+                            System.out.println(
+                                    "AUTH AFTER SET = "
+                                            + SecurityContextHolder
+                                                    .getContext()
+                                                    .getAuthentication()
+                            );
+
+                        } else {
+
+                            System.out.println(
+                                    "JWT FILTER: TOKEN VERSION FAILED"
+                            );
+                        }
+
+                    }, () -> {
+
+                        System.out.println(
+                                "JWT FILTER: USER NOT FOUND"
+                        );
+                    });
+                }
             }
+
+        } catch (Exception e) {
+
+            System.out.println("JWT FILTER ERROR:");
+            e.printStackTrace();
+
+            SecurityContextHolder.clearContext();
         }
+
+        System.out.println(
+                "AUTH BEFORE CHAIN = "
+                        + SecurityContextHolder
+                                .getContext()
+                                .getAuthentication()
+        );
 
         filterChain.doFilter(request, response);
     }

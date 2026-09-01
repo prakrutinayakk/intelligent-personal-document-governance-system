@@ -24,23 +24,21 @@ public class AuthService {
     private final JwtService jwtService;
     private final OtpService otpService;
 
-
     // REGISTER
-
     public String signup(SignupRequest request) {
 
         if (userRepository.existsByEmail(request.getEmail())) {
             return "Email already exists";
         }
 
-        if (userRepository.existsByPhone(request.getPhone())) {
+        if (userRepository.existsByPhone(request.getMobileNumber())) {
             return "Phone number already exists";
         }
 
         User user = User.builder()
                 .fullName(request.getFullName())
                 .email(request.getEmail())
-                .phone(request.getPhone())
+                .phone(request.getMobileNumber())
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
                 .emailVerified(false)
                 .createdAt(LocalDateTime.now())
@@ -57,9 +55,7 @@ public class AuthService {
         return "User registered successfully. Email verification OTP: " + otp;
     }
 
-
     // LOGIN
-
     public LoginResponse login(LoginRequest request) {
 
         User user = userRepository.findByEmail(request.getEmail())
@@ -83,9 +79,20 @@ public class AuthService {
         );
     }
 
+    // LOGOUT
+    public void logout(String userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
+
+        user.setTokenVersion(user.getTokenVersion() + 1);
+        user.setUpdatedAt(LocalDateTime.now());
+
+        userRepository.save(user);
+    }
 
     // RESET PASSWORD
-
     public String resetPassword(ResetPasswordRequest request) {
 
         User user = userRepository.findByEmail(request.getEmail())
@@ -106,9 +113,7 @@ public class AuthService {
         return "Password reset successfully";
     }
 
-
     // CHANGE PASSWORD
-
     public String changePassword(ChangePasswordRequest request) {
 
         User user = userRepository.findByEmail(request.getEmail())
@@ -143,9 +148,7 @@ public class AuthService {
         return "Password changed successfully";
     }
 
-
     // EMAIL VERIFICATION
-
     public String verifyEmail(String email) {
 
         User user = userRepository.findByEmail(email)
@@ -167,9 +170,7 @@ public class AuthService {
         return "Email verified successfully";
     }
 
-
     // FIND USER BY PHONE
-
     public User findByPhone(String phone) {
 
         return userRepository.findByPhone(phone)

@@ -30,14 +30,13 @@ public class AuthController {
     private final OtpService otpService;
 
     // SIGNUP
-
     @PostMapping("/signup")
     public ResponseEntity<SignupResponse> signup(
             @Valid @RequestBody SignupRequest request) {
 
         String response = authService.signup(request);
 
-        boolean success = response.equals("User registered successfully");
+        boolean success = response.contains("successfully");
 
         return ResponseEntity.ok(
                 new SignupResponse(success, response)
@@ -45,7 +44,6 @@ public class AuthController {
     }
 
     // LOGIN
-
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(
             @Valid @RequestBody LoginRequest request) {
@@ -54,33 +52,33 @@ public class AuthController {
     }
 
     // FIND USER BY PHONE
-
     @GetMapping("/find-by-phone")
     public User findByPhone(@RequestParam String phone) {
         return authService.findByPhone(phone);
     }
 
     // FORGOT PASSWORD
-
     @PostMapping("/forgot-password")
     public String forgotPassword(
             @Valid @RequestBody ForgotPasswordRequest request) {
 
         String otp = otpService.generateAndSaveOtp(
-                request.getEmail(), "PASSWORD_RESET");
+                request.getEmail(),
+                "PASSWORD_RESET"
+        );
 
         return "OTP generated successfully. OTP: " + otp;
     }
 
     // VERIFY OTP
-
     @PostMapping("/verify-otp")
     public String verifyOtp(@Valid @RequestBody OtpRequest request) {
 
         boolean valid = otpService.verifyOtp(
                 request.getEmail(),
                 "PASSWORD_RESET",
-                request.getOtp());
+                request.getOtp()
+        );
 
         return valid
                 ? "OTP verified successfully"
@@ -88,31 +86,19 @@ public class AuthController {
     }
 
     // RESEND OTP
-
     @PostMapping("/resend-otp")
     public String resendOtp(
             @Valid @RequestBody ResendOtpRequest request) {
 
         String otp = otpService.generateAndSaveOtp(
-                request.getEmail(), "PASSWORD_RESET");
+                request.getEmail(),
+                "PASSWORD_RESET"
+        );
 
         return "OTP resent successfully. OTP: " + otp;
     }
 
-    // RESEND EMAIL VERIFICATION OTP
-
-    @PostMapping("/resend-verification-otp")
-    public String resendVerificationOtp(
-            @Valid @RequestBody ForgotPasswordRequest request) {
-
-        String otp = otpService.generateAndSaveOtp(
-                request.getEmail(), "EMAIL_VERIFICATION");
-
-        return "Email verification OTP resent successfully. OTP: " + otp;
-    }
-
     // RESET PASSWORD
-
     @PostMapping("/reset-password")
     public String resetPassword(
             @Valid @RequestBody ResetPasswordRequest request) {
@@ -120,7 +106,8 @@ public class AuthController {
         boolean verified = otpService.isOtpVerified(
                 request.getEmail(),
                 "PASSWORD_RESET",
-                request.getOtp());
+                request.getOtp()
+        );
 
         if (!verified) {
             return "Please verify OTP before resetting password";
@@ -130,7 +117,6 @@ public class AuthController {
     }
 
     // CHANGE PASSWORD
-
     @PostMapping("/change-password")
     public String changePassword(
             @Valid @RequestBody ChangePasswordRequest request) {
@@ -139,7 +125,6 @@ public class AuthController {
     }
 
     // EMAIL VERIFICATION
-
     @PostMapping("/verify-email")
     public String verifyEmail(
             @Valid @RequestBody EmailVerificationRequest request) {
@@ -147,7 +132,8 @@ public class AuthController {
         boolean valid = otpService.verifyOtp(
                 request.getEmail(),
                 "EMAIL_VERIFICATION",
-                request.getOtp());
+                request.getOtp()
+        );
 
         if (!valid) {
             return "Invalid or expired OTP";

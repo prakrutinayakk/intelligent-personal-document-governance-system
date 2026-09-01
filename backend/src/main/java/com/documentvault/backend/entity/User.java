@@ -6,11 +6,12 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import com.documentvault.backend.enums.AccountStatus;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import com.documentvault.backend.enums.AccountStatus;
 
 @Data
 @NoArgsConstructor
@@ -36,8 +37,11 @@ public class User {
     private String familyId;
 
     @Builder.Default
-    private AccountStatus accountStatus =  AccountStatus.ACTIVE;
-   
+    private long tokenVersion = 0L;
+
+    @Builder.Default
+    private AccountStatus accountStatus = AccountStatus.ACTIVE;
+
     @Builder.Default
     private boolean emailVerified = false;
 
@@ -46,4 +50,8 @@ public class User {
 
     @Builder.Default
     private LocalDateTime updatedAt = LocalDateTime.now();
+
+    public long getTokenVersion() {
+        return tokenVersion;
+    }
 }
