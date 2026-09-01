@@ -66,6 +66,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
     setTouchedFields(currentFields => ({ ...currentFields, [field]: true }));
     fieldSetters[field](value);
   };
+const handleNavigateToForgotPassword = () => {
+  navigation.navigate(ROUTES.FORGOT_PASSWORD);
+};
 
   const showValidationErrors = () => {
     setTouchedFields({ email: true, password: true });
@@ -102,8 +105,19 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
         return;
       }
 
-      Alert.alert('Sign In Successful', 'Your sign-in request was completed successfully.');
-      // Dashboard navigation will be added in a future authentication module.
+      Alert.alert(
+  'Sign In Successful',
+  'Your sign-in request was completed successfully.',
+  [
+    {
+      text: 'Continue',
+      onPress: () =>
+        navigation.navigate(
+          ROUTES.PERSONAL_LOCKER,
+        ),
+    },
+  ],
+);
     } catch (error) {
       Alert.alert('Sign In Failed', getApiErrorMessage(error, 'An unexpected error occurred.'));
     } finally {
@@ -114,9 +128,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
   };
 
   // Navigation Handlers
-  const handleNavigateToForgotPassword = () => {
-    Alert.alert('Password Reset', 'Password reset will be available in an upcoming release.');
-  };
+ 
 
   const handleNavigateToRegister = () => {
     navigation.navigate(ROUTES.REGISTER);

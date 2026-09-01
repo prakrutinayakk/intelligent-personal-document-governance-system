@@ -107,7 +107,6 @@ public class AuthService {
         );
 
         user.setUpdatedAt(LocalDateTime.now());
-
         userRepository.save(user);
 
         return "Password reset successfully";
@@ -142,7 +141,6 @@ public class AuthService {
         );
 
         user.setUpdatedAt(LocalDateTime.now());
-
         userRepository.save(user);
 
         return "Password changed successfully";

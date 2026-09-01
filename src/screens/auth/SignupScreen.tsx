@@ -124,29 +124,30 @@ const handleRegister = async () => {
 
     console.log('🔥 REGISTRATION SUCCESS');
 
+
     Alert.alert(
-      'Registration Successful',
-      'Your account has been created successfully.',
-      [
-        {
-          text: 'OK',
-          onPress: () => resetForm(),
-        },
-      ]
-    );
-  } catch (error) {
-    Alert.alert(
-      'Registration Failed',
-      getApiErrorMessage(
-        error,
-        'An unexpected error occurred.'
-      )
-    );
-  } finally {
-    setLoading(false);
-  }
+  'Registration Successful',
+  'Your account has been created successfully.',
+  [
+    {
+      text: 'OK',
+      onPress: () => resetForm(),
+    },
+  ]
+);
+
+} catch (error) {
+  Alert.alert(
+    'Registration Failed',
+    getApiErrorMessage(
+      error,
+      'An unexpected error occurred.'
+    )
+  );
+} finally {
+  setLoading(false);
+}
 };
-    
       
 
     

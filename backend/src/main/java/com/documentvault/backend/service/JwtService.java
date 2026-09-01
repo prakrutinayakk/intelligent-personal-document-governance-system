@@ -48,6 +48,11 @@ public class JwtService {
 
         return getClaims(token).getSubject();
     }
+public String extractEmail(String token) {
+
+    return getClaims(token).get("email", String.class);
+}
+
     public Long extractTokenVersion(String token) {
     return getClaims(token).get("tokenVersion", Long.class);
 }

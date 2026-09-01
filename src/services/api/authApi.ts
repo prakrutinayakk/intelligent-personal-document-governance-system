@@ -19,7 +19,6 @@ export interface LoginResponse {
   token?: string;
   user?: AuthUser;
 }
-
 export interface SignupRequest {
   fullName: string;
   email: string;
@@ -48,7 +47,20 @@ export const register = async (payload: SignupRequest): Promise<SignupResponse> 
   try {
     const response = await apiClient.post<SignupResponse>('/auth/signup', payload);
 
+export const register = async (payload: SignupRequest): Promise<SignupResponse> => {
+  try {
+    const response = await apiClient.post<SignupResponse>('/auth/signup', payload);
+
     console.log('REGISTER RESPONSE:', response.data);
+
+    return response.data;
+  } catch (error) {
+    console.log('REGISTER ERROR:', error);
+    throw new Error(
+      getApiErrorMessage(error, 'Unable to create your account. Please try again.')
+    );
+  }
+};
 
     return response.data;
   } catch (error) {

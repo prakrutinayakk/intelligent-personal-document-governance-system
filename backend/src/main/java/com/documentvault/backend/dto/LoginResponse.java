@@ -7,8 +7,8 @@ import lombok.Data;
 @AllArgsConstructor
 public class LoginResponse {
 
+    private boolean success;
+    private String message;
     private String token;
-    private String id;
-    private String fullName;
-    private String email;
+    private UserResponse user;
 }
