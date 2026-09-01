@@ -11,4 +11,8 @@ public enum DocumentCategory {
     EMPLOYMENT,
     TAX,
     OTHER
+
 }
+
+
+

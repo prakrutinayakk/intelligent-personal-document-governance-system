@@ -65,4 +65,7 @@ public class VaultDocument {
 
     @Builder.Default
     private LocalDateTime updatedAt = LocalDateTime.now();
+
 }
+
+

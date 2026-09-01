@@ -4,8 +4,11 @@ import java.time.LocalDateTime;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import com.documentvault.backend.dto.ChangePasswordRequest;
 import com.documentvault.backend.dto.LoginRequest;
 import com.documentvault.backend.dto.LoginResponse;
+import com.documentvault.backend.dto.ResetPasswordRequest;
 import com.documentvault.backend.dto.SignupRequest;
 import com.documentvault.backend.entity.User;
 import com.documentvault.backend.repository.UserRepository;
@@ -19,15 +22,17 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final OtpService otpService;
+
+
+    // REGISTER
 
     public String signup(SignupRequest request) {
 
-        System.out.println("Signup request received: " + request.getEmail());
-System.out.println("CHECKING EMAIL");
         if (userRepository.existsByEmail(request.getEmail())) {
             return "Email already exists";
         }
-System.out.println("CHECKING PHONE");
+
         if (userRepository.existsByPhone(request.getPhone())) {
             return "Phone number already exists";
         }
@@ -41,33 +46,134 @@ System.out.println("CHECKING PHONE");
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .build();
-System.out.println("SAVING USER");
+
         userRepository.save(user);
 
-        System.out.println("User saved successfully!");
+        String otp = otpService.generateAndSaveOtp(
+                request.getEmail(),
+                "EMAIL_VERIFICATION"
+        );
 
-        return "User registered successfully";
+        return "User registered successfully. Email verification OTP: " + otp;
     }
 
-public LoginResponse login(LoginRequest request) {
 
-    User user = userRepository.findByEmail(request.getEmail())
-            .orElseThrow(() -> new RuntimeException("Invalid email or password"));
+    // LOGIN
 
-    if (!passwordEncoder.matches(
-            request.getPassword(),
-            user.getPasswordHash())) {
+    public LoginResponse login(LoginRequest request) {
 
-        throw new RuntimeException("Invalid email or password");
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() ->
+                        new RuntimeException("Invalid email or password"));
+
+        if (!passwordEncoder.matches(
+                request.getPassword(),
+                user.getPasswordHash())) {
+
+            throw new RuntimeException("Invalid email or password");
+        }
+
+        String token = jwtService.generateToken(user);
+
+        return new LoginResponse(
+                token,
+                user.getId(),
+                user.getFullName(),
+                user.getEmail()
+        );
     }
 
-    String token = jwtService.generateToken(user);
 
-    return new LoginResponse(
-            token,
-            user.getId(),
-            user.getFullName(),
-            user.getEmail()
-    );
-}
+    // RESET PASSWORD
+
+    public String resetPassword(ResetPasswordRequest request) {
+
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElse(null);
+
+        if (user == null) {
+            return "No account found with this email address";
+        }
+
+        user.setPasswordHash(
+                passwordEncoder.encode(request.getNewPassword())
+        );
+
+        user.setUpdatedAt(LocalDateTime.now());
+
+        userRepository.save(user);
+
+        return "Password reset successfully";
+    }
+
+
+    // CHANGE PASSWORD
+
+    public String changePassword(ChangePasswordRequest request) {
+
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElse(null);
+
+        if (user == null) {
+            return "No account found with this email address";
+        }
+
+        if (!passwordEncoder.matches(
+                request.getCurrentPassword(),
+                user.getPasswordHash())) {
+
+            return "Current password is incorrect";
+        }
+
+        if (passwordEncoder.matches(
+                request.getNewPassword(),
+                user.getPasswordHash())) {
+
+            return "New password must be different from current password";
+        }
+
+        user.setPasswordHash(
+                passwordEncoder.encode(request.getNewPassword())
+        );
+
+        user.setUpdatedAt(LocalDateTime.now());
+
+        userRepository.save(user);
+
+        return "Password changed successfully";
+    }
+
+
+    // EMAIL VERIFICATION
+
+    public String verifyEmail(String email) {
+
+        User user = userRepository.findByEmail(email)
+                .orElse(null);
+
+        if (user == null) {
+            return "No account found with this email address";
+        }
+
+        if (user.isEmailVerified()) {
+            return "Email is already verified";
+        }
+
+        user.setEmailVerified(true);
+        user.setUpdatedAt(LocalDateTime.now());
+
+        userRepository.save(user);
+
+        return "Email verified successfully";
+    }
+
+
+    // FIND USER BY PHONE
+
+    public User findByPhone(String phone) {
+
+        return userRepository.findByPhone(phone)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
+    }
 }
