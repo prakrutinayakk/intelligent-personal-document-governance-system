@@ -108,7 +108,7 @@ export const SignupScreen: React.FC<SignupScreenProps> = ({ navigation }) => {
       const response = await register({
         fullName: fullName.trim(),
         email: email.trim(),
-        mobileNumber: mobileNumber.trim(),
+        phone: mobileNumber.trim(),
         password,
       });
 

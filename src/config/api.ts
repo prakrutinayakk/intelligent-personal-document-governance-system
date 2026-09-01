@@ -6,7 +6,7 @@
  */
 
 export const API_CONFIG = {
-  baseUrl: 'http://YOUR_SERVER_IP:8080/api',
+  baseUrl: 'http://10.0.2.2:8086/api',
   timeout: 30000,
 } as const;
 

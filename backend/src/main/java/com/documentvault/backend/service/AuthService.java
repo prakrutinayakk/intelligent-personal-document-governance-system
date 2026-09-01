@@ -9,6 +9,7 @@ import com.documentvault.backend.dto.LoginResponse;
 import com.documentvault.backend.dto.SignupRequest;
 import com.documentvault.backend.entity.User;
 import com.documentvault.backend.repository.UserRepository;
+import com.documentvault.backend.dto.UserResponse;
 
 import lombok.RequiredArgsConstructor;
 
@@ -62,12 +63,17 @@ public LoginResponse login(LoginRequest request) {
     }
 
     String token = jwtService.generateToken(user);
+return new LoginResponse(
+        true,
+        "Login successful",
+        token,
+        new UserResponse(
+                user.getId(),
+                user.getFullName(),
+                user.getEmail()
+        )
+);
 
-    return new LoginResponse(
-            token,
-            user.getId(),
-            user.getFullName(),
-            user.getEmail()
-    );
+       
 }
 }

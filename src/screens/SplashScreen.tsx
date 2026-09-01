@@ -1,30 +1,40 @@
-/**
- * Document Vault - Splash Screen Component (TypeScript)
- *
- * File Location: src/screens/SplashScreen.tsx
- * Purpose: Initial landing screen displayed upon app startup. Performs smooth
- * fade-in & slide-up animations using React Native's Native Driver Animated API,
- * presents branded visual elements (BrandLogo, LoadingSpinner), and automatically
- * navigates to the Login screen after 3 seconds.
- */
-
 import React, { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Animated, Easing, TextStyle } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Animated,
+  Easing,
+  TextStyle,
+} from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { RootStackParamList, ROUTES } from '../constants/routes';
-import { COLORS, SPACING, TYPOGRAPHY } from '../constants/theme';
+import {
+  RootStackParamList,
+  ROUTES,
+} from '../constants/routes';
+import {
+  COLORS,
+  SPACING,
+  TYPOGRAPHY,
+} from '../constants/theme';
 import BrandLogo from '../components/common/BrandLogo';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import { useAuth } from '../context/AuthContext';
 
-type SplashScreenProps = NativeStackScreenProps<RootStackParamList, typeof ROUTES.SPLASH>;
+type SplashScreenProps = NativeStackScreenProps<
+  RootStackParamList,
+  typeof ROUTES.SPLASH
+>;
 
-export const SplashScreen: React.FC<SplashScreenProps> = ({ navigation }) => {
-  // Animation Controller Values
+export const SplashScreen: React.FC<SplashScreenProps> = ({
+  navigation,
+}) => {
+  const { isAuthenticated } = useAuth();
+
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(25)).current;
 
   useEffect(() => {
-    // 1. Parallel Entrance Animation: Fade in opacity & slide up Y offset
     Animated.parallel([
       Animated.timing(fadeAnim, {
         toValue: 1,
@@ -40,18 +50,24 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ navigation }) => {
       }),
     ]).start();
 
-    // 2. Scheduled Navigation Transition: Replace Splash with Login after 3000ms
     const timer = setTimeout(() => {
-      navigation.replace(ROUTES.LOGIN);
-    }, 3000);
+      navigation.replace(
+        isAuthenticated
+          ? ROUTES.PERSONAL_LOCKER
+          : ROUTES.LOGIN,
+      );
+    }, 2500);
 
-    // Clean up timer on unmount to avoid memory leaks
     return () => clearTimeout(timer);
-  }, [fadeAnim, slideAnim, navigation]);
+  }, [
+    fadeAnim,
+    slideAnim,
+    navigation,
+    isAuthenticated,
+  ]);
 
   return (
     <View style={styles.container}>
-      {/* Centered Animated Content */}
       <Animated.View
         style={[
           styles.content,
@@ -61,19 +77,21 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ navigation }) => {
           },
         ]}
       >
-        {/* Brand Logo with Continuous Security Pulse */}
-        <BrandLogo size={96} animated={true} showGlow={true} />
+        <BrandLogo
+          size={96}
+          animated={true}
+          showGlow={true}
+        />
 
-        {/* Application Name */}
-        <Text style={styles.appName}>Document Vault</Text>
+        <Text style={styles.appName}>
+          Document Vault
+        </Text>
 
-        {/* Tagline */}
         <Text style={styles.tagline}>
           Intelligent Document Governance & Verification
         </Text>
       </Animated.View>
 
-      {/* Bottom Loading Activity Indicator */}
       <View style={styles.footer}>
         <LoadingSpinner
           size="small"
@@ -88,7 +106,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background, // Pure White (#FFFFFF)
+    backgroundColor: COLORS.background,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SPACING.lg,
